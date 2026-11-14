@@ -8,10 +8,11 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 public class TakingTurnsQueueTests
 {
     [TestMethod]
-    // Scenario: Create a queue with the following people and turns: Bob (2), Tim (5), Sue (3) and
-    // run until the queue is empty
+    // Scenario: Create Bob (2), Tim (5), Sue (3) and run until the queue is empty
     // Expected Result: Bob, Tim, Sue, Bob, Tim, Sue, Tim, Sue, Tim, Tim
-    // Defect(s) Found: 
+    // Defect(s) Found: Original PersonQueue inserted new people at index 0 instead of the back, 
+    // causing the queue to operate as LIFO instead of FIFO
+    // Test Result: PASS after correcting PersonQueue and TakingTurnsQueue
     public void TestTakingTurnsQueue_FiniteRepetition()
     {
         var bob = new Person("Bob", 2);
@@ -40,10 +41,11 @@ public class TakingTurnsQueueTests
     }
 
     [TestMethod]
-    // Scenario: Create a queue with the following people and turns: Bob (2), Tim (5), Sue (3)
-    // After running 5 times, add George with 3 turns.  Run until the queue is empty.
+    // Scenario: Create Bob (2), Tim (5), Sue (3),
+    // Run 5 times, add George with 3 turns and run until the queue is empty
     // Expected Result: Bob, Tim, Sue, Bob, Tim, Sue, Tim, George, Sue, Tim, George, Tim, George
-    // Defect(s) Found: 
+    // Defect(s) Found: Incorrect insertion order in PersonQueue; same FIFO defect affected the order of people, including people added midway
+    // Test Result: PASS after correcting PersonQueue and TakingTurnsQueue
     public void TestTakingTurnsQueue_AddPlayerMidway()
     {
         var bob = new Person("Bob", 2);
@@ -82,10 +84,11 @@ public class TakingTurnsQueueTests
     }
 
     [TestMethod]
-    // Scenario: Create a queue with the following people and turns: Bob (2), Tim (Forever), Sue (3)
-    // Run 10 times.
+    // Scenario: Create Bob (2), Tim (Forever), Sue (3) and run 10 times.
     // Expected Result: Bob, Tim, Sue, Bob, Tim, Sue, Tim, Sue, Tim, Tim
-    // Defect(s) Found: 
+    // Defect(s) Found: Original PersonQueue had incorrect ordering. People having zero turns must 
+    // remain in the queue without their turn count changing
+    // Test Result: PASS after preserving zero turns and re-enqueuing Tim
     public void TestTakingTurnsQueue_ForeverZero()
     {
         var timTurns = 0;
@@ -113,10 +116,11 @@ public class TakingTurnsQueueTests
     }
 
     [TestMethod]
-    // Scenario: Create a queue with the following people and turns: Tim (Forever), Sue (3)
-    // Run 10 times.
+    // Scenario: Create Tim (Forever), Sue (3) and run 10 times
     // Expected Result: Tim, Sue, Tim, Sue, Tim, Sue, Tim, Tim, Tim, Tim
-    // Defect(s) Found: 
+    // Defect(s) Found: Original PersonQueue had incorrect ordering. People having negative 
+    // turns must also remain in the queue indefinitely
+    // Test Result: PASS after preserving negative turns and re-enqueuing Tim
     public void TestTakingTurnsQueue_ForeverNegative()
     {
         var timTurns = -3;
@@ -142,8 +146,9 @@ public class TakingTurnsQueueTests
 
     [TestMethod]
     // Scenario: Try to get the next person from an empty queue
-    // Expected Result: Exception should be thrown with appropriate error message.
-    // Defect(s) Found: 
+    // Expected Result: Exception should be thrown with appropriate error message; i.e. 
+    // Defect(s) Found: The original empty queue exception was already implemented correctly in TakingTurnsQueue, therefore no defect
+    // Test Result: PASS after verifying the exception is thrown with the correct message
     public void TestTakingTurnsQueue_Empty()
     {
         var players = new TakingTurnsQueue();

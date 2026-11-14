@@ -28,26 +28,43 @@ public class TakingTurnsQueue
     /// Get the next person in the queue and return them. The person should
     /// go to the back of the queue again unless the turns variable shows that they 
     /// have no more turns left.  Note that a turns value of 0 or less means the 
-    /// person has an infinite number of turns.  An error exception is thrown 
+    /// person has an infinite number of turns. An error exception is thrown 
     /// if the queue is empty.
     /// </summary>
     public Person GetNextPerson()
     {
+        // Check whether the queue is empty
         if (_people.IsEmpty())
         {
+            // Throw an exception if nobody is waiting
             throw new InvalidOperationException("No one in the queue.");
+        }
+        
+        // Get the first person in the queue
+        Person person = _people.Dequeue();
+        
+        // Check whether the person has zero or negative turns
+        if (person.Turns <= 0)
+        {
+            // If the person has zero or negative turns, they have infinite turns
+            // and should be added back to the queue; their turn count remains unchanged
+            _people.Enqueue(person);
         }
         else
         {
-            Person person = _people.Dequeue();
-            if (person.Turns > 1)
+            // Remove one turn from the person's turns count and check if they still have turns left
+            person.Turns -= 1;
+            
+            // Check whether the person still has turns remaining
+            if (person.Turns > 0)
             {
-                person.Turns -= 1;
+                // Add the person back to the queue
                 _people.Enqueue(person);
             }
-
-            return person;
         }
+
+        // Return the person who was removed from the front of the queue
+        return person;
     }
 
     public override string ToString()
