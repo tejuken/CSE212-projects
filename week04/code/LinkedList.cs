@@ -32,9 +32,22 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void InsertTail(int value)
     {
-        // TODO Problem 1
+        // Create new node
+        Node newNode = new(value);
+        // If the list is empty, then point both head and tail to the new node.
+        if (_tail is null)
+        {
+            _tail = newNode;
+            _head = newNode;
+        }
+        // If the list is not empty, then only tail will be affected.
+        else
+        {
+            newNode.Prev = _tail; // Connect new node to the previous tail
+            _tail.Next = newNode; // Connect the previous tail to the new node
+            _tail = newNode; // Update the tail to point to the new node
+        }
     }
-
 
     /// <summary>
     /// Remove the first node (i.e. the head) of the linked list.
@@ -58,13 +71,26 @@ public class LinkedList : IEnumerable<int>
         }
     }
 
-
     /// <summary>
     /// Remove the last node (i.e. the tail) of the linked list.
     /// </summary>
     public void RemoveTail()
     {
-        // TODO Problem 2
+        // If the list has only one item in it, then set head and tail 
+        // to null resulting in an empty list.  This condition will also
+        // cover an empty list.  Its okay to set to null again.
+        if (_head == _tail)
+        {
+            _tail = null;
+            _head = null;
+        }
+        // If the list has more than one item in it, then only the tail
+        // will be affected.
+        else if (_tail is not null)
+        {
+            _tail.Prev!.Next = null; // Disconnect the second-to-last node from the last node
+            _tail = _tail.Prev; // Update the tail to point to the second-to-last node
+        }
     }
 
     /// <summary>
@@ -108,7 +134,43 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void Remove(int value)
     {
-        // TODO Problem 3
+        // Search for the node that matches 'value' by starting at the head of the list
+        Node? curr = _head;
+
+        // Continue searching until we reach the end of the list
+        while (curr is not null)
+        {
+            // Check whether the current node contains the value
+            if (curr.Data == value)
+            {
+                // If the matching node is the head, remove the head
+                if (curr == _head)
+                {
+                    // Call the RemoveHead method to remove the head node
+                    RemoveHead();
+                }
+                // If the matching node is the tail, remove the tail
+                else if (curr == _tail)
+                {
+                    // Call the RemoveTail method to remove the tail node
+                    RemoveTail();
+                }
+                else
+                {
+                    // Connect the previous node to the next node
+                    curr.Prev!.Next = curr.Next;
+
+                    // Connect the next node to the previous node
+                    curr.Next!.Prev = curr.Prev;
+                }
+
+                // Exit the function after removing the first occurrence
+                return;
+            }
+
+            // Go to the next node to continue searching for the value
+            curr = curr.Next;
+        }
     }
 
     /// <summary>
@@ -116,7 +178,21 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void Replace(int oldValue, int newValue)
     {
-        // TODO Problem 4
+        // Search for the node that matches 'value' by starting at the head of the list
+        Node? curr = _head;
+
+        while (curr is not null)
+        {
+            // Check whether the current node contains oldValue
+            if (curr.Data == oldValue)
+            {
+                // Replace the existing value with newValue
+                curr.Data = newValue;
+            }
+
+            // Go to the next node to continue searching for the value
+            curr = curr.Next;
+        }
     }
 
     /// <summary>
@@ -146,8 +222,18 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public IEnumerable Reverse()
     {
-        // TODO Problem 5
-        yield return 0; // replace this line with the correct yield return statement(s)
+        // Start at the end of the linked list since it is a backward iteration
+        var curr = _tail;
+
+        // Continue until there are no more nodes
+        while (curr is not null)
+        {
+            // Return the current node's value to the user of the linked list
+            yield return curr.Data;
+
+            // Move backward to the previous node in the linked list
+            curr = curr.Prev;
+        }
     }
 
     public override string ToString()
