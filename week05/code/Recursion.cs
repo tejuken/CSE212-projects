@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 
 public static class Recursion
 {
@@ -7,23 +8,29 @@ public static class Recursion
     /// # Problem 1 #
     /// #############
     /// Using recursion, find the sum of 1^2 + 2^2 + 3^2 + ... + n^2
-    /// and return it.  Remember to both express the solution 
+    /// and return it. Remember to both express the solution 
     /// in terms of recursive call on a smaller problem and 
-    /// to identify a base case (terminating case).  If the value of
-    /// n <= 0, just return 0.   A loop should not be used.
+    /// to identify a base case (terminating case). If the value of
+    /// n <= 0, just return 0. A loop should not be used.
     /// </summary>
     public static int SumSquaresRecursive(int n)
     {
-        // TODO Start Problem 1
-        return 0;
+        // Base case: If n is less than or equal to 0, return 0 as the sum of squares is 0
+        if (n <= 0)
+        
+            // Return 0 for non - positive values of n
+            return 0;
+    
+        // Recursive case: If n is greater than 0, return the square of n plus the sum of squares of (n-1)
+        return (n * n) + SumSquaresRecursive(n - 1);
     }
-
+    
     /// <summary>
     /// #############
     /// # Problem 2 #
     /// #############
     /// Using recursion, insert permutations of length
-    /// 'size' from a list of 'letters' into the results list.  This function
+    /// 'size' from a list of 'letters' into the results list. This function
     /// should assume that each letter is unique (i.e. the 
     /// function does not need to find unique permutations).
     ///
@@ -39,8 +46,29 @@ public static class Recursion
     /// </summary>
     public static void PermutationsChoose(List<string> results, string letters, int size, string word = "")
     {
-        // TODO Start Problem 2
+    // Base case: If the length of the letters is equal to the desired size, add it to results
+    if (word.Length == size)
+    {
+       // Add the current permutation to the results list
+       results.Add(word);
+
+       // Return to the previous recursive call
+       return;
     }
+    
+    // Recursive case: Try every available data
+    for (int i = 0; i < letters.Length; i++)
+    {
+        // Remove the selected letter from the remaining letters
+        string remainingLetters = letters.Remove(i, 1);
+
+        // Add the selected letter to the current word
+        string newWord = word + letters[i];
+
+        // Continue building the permutation
+        PermutationsChoose(results, remainingLetters, size, newWord);
+    }
+}
 
     /// <summary>
     /// #############
@@ -48,12 +76,12 @@ public static class Recursion
     /// #############
     /// Imagine that there was a staircase with 's' stairs.  
     /// We want to count how many ways there are to climb 
-    /// the stairs.  If the person could only climb one 
+    /// the stairs. If the person could only climb one 
     /// stair at a time, then the total would be just one.  
     /// However, if the person could choose to climb either 
     /// one, two, or three stairs at a time (in any order), 
     /// then the total possibilities become much more 
-    /// complicated.  If there were just three stairs,
+    /// complicated. If there were just three stairs,
     /// the possible ways to climb would be four as follows:
     ///
     ///     1 step, 1 step, 1 step
@@ -80,7 +108,7 @@ public static class Recursion
     ///                       CountWaysToClimb(s-3)
     ///
     /// To run this function for larger values of 's', you will need
-    /// to update this function to use memoization.  The parameter
+    /// to update this function to use memoization. The parameter
     /// 'remember' has already been added as an input parameter to 
     /// the function for you to complete this task.
     /// </summary>
@@ -96,10 +124,29 @@ public static class Recursion
         if (s == 3)
             return 4;
 
-        // TODO Start Problem 3
+        // Initialize the dictionary if it has not been created
+        if (remember == null)
+        
+            // Create a new dictionary to store previously calculated results
+            remember = new Dictionary<int, decimal>();
+        
+        // Check whether we have already calculated this value
+        if (remember.ContainsKey(s))
+        
+            // If we have already calculated the number of ways to climb 's' stairs, return the stored value
+            return remember[s];
 
-        // Solve using recursion
-        decimal ways = CountWaysToClimb(s - 1) + CountWaysToClimb(s - 2) + CountWaysToClimb(s - 3);
+        // Calculate the number of ways using recursion
+        decimal ways = 
+        // Use the recursive formula to calculate the number of ways to climb 's' stairs
+        CountWaysToClimb(s - 1, remember) + 
+        CountWaysToClimb(s - 2, remember) + 
+        CountWaysToClimb(s - 3, remember);
+        
+        // Store the result for future use
+        remember[s] = ways;
+
+        // Return the calculated result
         return ways;
     }
 
@@ -108,17 +155,35 @@ public static class Recursion
     /// # Problem 4 #
     /// #############
     /// A binary string is a string consisting of just 1's and 0's.  For example, 1010111 is 
-    /// a binary string.  If we introduce a wildcard symbol * into the string, we can say that 
-    /// this is now a pattern for multiple binary strings.  For example, 101*1 could be used 
-    /// to represent 10101 and 10111.  A pattern can have more than one * wildcard.  For example, 
+    /// a binary string. If we introduce a wildcard symbol * into the string, we can say that 
+    /// this is now a pattern for multiple binary strings. For example, 101*1 could be used 
+    /// to represent 10101 and 10111.  A pattern can have more than one * wildcard. For example, 
     /// 1**1 would result in 4 different binary strings: 1001, 1011, 1101, and 1111.
     ///	
-    /// Using recursion, insert all possible binary strings for a given pattern into the results list.  You might find 
+    /// Using recursion, insert all possible binary strings for a given pattern into the results list. You might find 
     /// some of the string functions like IndexOf and [..X] / [X..] to be useful in solving this problem.
     /// </summary>
     public static void WildcardBinary(string pattern, List<string> results)
+    // Find the position of the first wildcard
     {
-        // TODO Start Problem 4
+        int index = pattern.IndexOf('*');
+
+        // Base case: no wildcard remains
+        if (index == -1)
+        {
+            results.Add(pattern);
+            return;
+        }
+
+        // Create a pattern with 0 replacing the wildcard
+        string patternWithZero = pattern[..index] + "0" + pattern[(index + 1)..];
+
+        // Create a pattern with 1 replacing the wildcard
+        string patternWithOne = pattern[..index] + "1" + pattern[(index + 1)..];
+
+        // Recursive calls for both possibilities
+        WildcardBinary(patternWithZero, results);
+        WildcardBinary(patternWithOne, results);
     }
 
     /// <summary>
@@ -129,15 +194,47 @@ public static class Recursion
     {
         // If this is the first time running the function, then we need
         // to initialize the currPath list.
-        if (currPath == null) {
+        if (currPath == null) 
+        {
             currPath = new List<ValueTuple<int, int>>();
         }
         
         // currPath.Add((1,2)); // Use this syntax to add to the current path
+        // results.Add(currPath.AsString()); // Use this to add your path to the results array keeping track of complete maze solutions when you find the solution.
 
         // TODO Start Problem 5
-        // ADD CODE HERE
+        // Check whether the current position is valid
+        if (!maze.IsValidMove(currPath, x, y))
+        {
+            return;
+        }
 
-        // results.Add(currPath.AsString()); // Use this to add your path to the results array keeping track of complete maze solutions when you find the solution.
+        // Add the current position to the path
+        currPath.Add((x, y));
+
+        // Check whether we have reached the end
+        if (maze.IsEnd(x, y))
+        {
+            results.Add(currPath.AsString());
+
+            // Backtrack before returning
+            currPath.RemoveAt(currPath.Count - 1);
+            return;
+        }
+
+        // Explore the position to the right
+        SolveMaze(results, maze, x + 1, y, currPath);
+
+        // Explore the position to the left
+        SolveMaze(results, maze, x - 1, y, currPath);
+
+        // Explore the position below
+        SolveMaze(results, maze, x, y + 1, currPath);
+
+        // Explore the position above
+        SolveMaze(results, maze, x, y - 1, currPath);
+
+        // Backtrack: remove the current position
+        currPath.RemoveAt(currPath.Count - 1);
     }
 }
